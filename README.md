@@ -46,6 +46,8 @@ Windows, over receivers and Bluetooth.
 From source? Follow the [platform-specific source instructions](docs/installation.md) — they cover
 the native hidapi library, the Linux udev rules and Python setup.
 
+This fork also contains an opt-in [hardened MX Keys / MX Master 3 deployment profile](deploy/mx-keys-master3/README.md) with an exact Unifying-receiver ACL, no `/dev/input` access, no hooks or edge switching, and a sandboxed Linux user service.
+
 1. Install CleverSwitch on **every host you want to switch from**.
 2. Start it, or let the installer enable it at login.
 3. Press an Easy-Switch key on the keyboard. The log confirms the relay:
@@ -112,6 +114,7 @@ a short setup delay after a device reconnects.
 | [Logging](docs/features/logging.md) | log locations, rotation, debug output |
 | [Troubleshooting](docs/troubleshooting.md) | nothing switches, device missing, cache reset |
 | [Architecture](https://github.com/MikalaiBarysevich/CleverSwitch/tree/main/docs/architecture/) | internals for contributors |
+| [Hardened MX deployment](deploy/mx-keys-master3/README.md) | fork-specific Linux and Windows profile |
 
 ## Support the project
 
