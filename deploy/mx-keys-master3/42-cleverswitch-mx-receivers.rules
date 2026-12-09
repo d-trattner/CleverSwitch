@@ -1,16 +1,18 @@
 # Hardened CleverSwitch profile for Logitech MX Keys + MX Master 3.
 # Grants the active local user access only to hidraw interfaces belonging to
-# the known Logitech Unifying receiver 046d:c52b.
+# the two known receivers used by this setup:
+# - Logitech Unifying receiver 046d:c52b (MX Keys)
+# - Logitech Bolt receiver     046d:c548 (active mouse)
 #
 # Deliberately excluded:
 # - /dev/input/event* access
 # - all other Logitech USB devices
-# - Bolt receivers
 # - direct Bluetooth devices
 
 ACTION=="remove", GOTO="cleverswitch_mx_end"
 SUBSYSTEM!="hidraw", GOTO="cleverswitch_mx_end"
 KERNEL!="hidraw*", GOTO="cleverswitch_mx_end"
 ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c52b", TAG+="uaccess"
+ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c548", TAG+="uaccess"
 
 LABEL="cleverswitch_mx_end"

@@ -44,6 +44,17 @@ def test_check_linux_does_not_warn_when_udev_rule_is_found_in_first_dir(mocker, 
     assert "udev rule not found" not in caplog.text
 
 
+def test_check_linux_accepts_hardened_receiver_rule(mocker, caplog):
+    exists = mocker.patch("cleverswitch.setup.platform_setup.os.path.exists")
+    exists.side_effect = lambda path: path == "/etc/udev/rules.d/42-cleverswitch-mx-receivers.rules"
+
+    with caplog.at_level(logging.DEBUG, logger="cleverswitch.setup.platform_setup"):
+        _check_linux()
+
+    assert "udev rule not found" not in caplog.text
+    assert "42-cleverswitch-mx-receivers.rules" in caplog.text
+
+
 def test_check_linux_logs_warning_when_udev_rule_is_absent_from_all_dirs(mocker, caplog):
     mocker.patch("cleverswitch.setup.platform_setup.os.path.exists", return_value=False)
     with caplog.at_level(logging.WARNING, logger="cleverswitch.setup.platform_setup"):

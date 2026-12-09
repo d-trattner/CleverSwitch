@@ -1,6 +1,6 @@
 # Hardened MX Keys / MX Master 3 profile
 
-Opt-in deployment profile for Daniel's MX Keys and MX Master 3 on one Logitech Unifying receiver (`046d:c52b`). It intentionally avoids the generic udev rule and all edge-switch functionality.
+Opt-in deployment profile for Daniel's MX Keys and mouse across the exact Logitech Unifying (`046d:c52b`) and Bolt (`046d:c548`) receivers. It intentionally avoids the generic udev rule and all edge-switch functionality.
 
 ## Linux
 
@@ -22,5 +22,5 @@ Follow [`WINDOWS.md`](WINDOWS.md). The Windows companion is required for the swi
 - No network address families in the Linux service
 - No hooks
 - No edge switching
-- No direct Bluetooth or Bolt support in the Linux ACL
+- No direct Bluetooth or unlisted Logitech receiver support in the Linux ACL
 - No automatic overwrite of existing config, service or udev policy

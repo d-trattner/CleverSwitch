@@ -4,8 +4,9 @@ umask 077
 
 PROFILE_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(cd -- "$PROFILE_DIR/../.." && pwd)"
-RULE_SRC="$PROFILE_DIR/42-cleverswitch-mx-unifying.rules"
-RULE_DST=/etc/udev/rules.d/42-cleverswitch-mx-unifying.rules
+RULE_SRC="$PROFILE_DIR/42-cleverswitch-mx-receivers.rules"
+RULE_DST=/etc/udev/rules.d/42-cleverswitch-mx-receivers.rules
+OLD_RULE_DST=/etc/udev/rules.d/42-cleverswitch-mx-unifying.rules
 CONFIG_SRC="$PROFILE_DIR/config.yaml"
 CONFIG_DST="${XDG_CONFIG_HOME:-$HOME/.config}/cleverswitch/config.yaml"
 UNIT_SRC="$PROFILE_DIR/cleverswitch-hardened.service"
@@ -21,6 +22,7 @@ for tool in cmp install lsusb python3 sed systemctl systemd-analyze udevadm; do
 done
 command -v pipx >/dev/null || fail 'pipx fehlt. Noch nichts installieren; zuerst python-pipx kontrolliert bereitstellen.'
 lsusb -d 046d:c52b >/dev/null || fail 'Der erwartete Logitech-Unifying-Receiver 046d:c52b wurde nicht gefunden.'
+lsusb -d 046d:c548 >/dev/null || fail 'Der erwartete Logitech-Bolt-Receiver 046d:c548 wurde nicht gefunden.'
 
 # A broad upstream/AUR rule would override the purpose of this profile.
 for broad in \
@@ -68,12 +70,17 @@ if [[ -e "$RULE_DST" ]] && ! sudo cmp -s "$RULE_SRC" "$RULE_DST"; then
   fail "Bestehende abweichende Regel wird nicht ueberschrieben: $RULE_DST"
 fi
 sudo install -m 0644 -o root -g root "$RULE_SRC" "$RULE_DST"
+if [[ -e "$OLD_RULE_DST" ]]; then
+  sudo grep -q 'Hardened CleverSwitch profile for Logitech MX Keys + MX Master 3' "$OLD_RULE_DST" \
+    || fail "Unerwartete alte Regel wird nicht entfernt: $OLD_RULE_DST"
+  sudo rm -f -- "$OLD_RULE_DST"
+fi
 sudo udevadm control --reload-rules
 
 printf '\n'
 ok 'Profil installiert, aber noch nicht gestartet.'
 printf '%s\n' \
-  '1. Unifying-Receiver einmal abziehen und wieder einstecken.' \
+  '1. Unifying- und Bolt-Receiver einmal abziehen und wieder einstecken.' \
   '2. Danach manuell testen:' \
   '   systemctl --user start cleverswitch.service' \
   '   journalctl --user -u cleverswitch.service -f' \

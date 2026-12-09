@@ -46,7 +46,7 @@ Windows, over receivers and Bluetooth.
 From source? Follow the [platform-specific source instructions](docs/installation.md) — they cover
 the native hidapi library, the Linux udev rules and Python setup.
 
-This fork also contains an opt-in [hardened MX Keys / MX Master 3 deployment profile](deploy/mx-keys-master3/README.md) with an exact Unifying-receiver ACL, no `/dev/input` access, no hooks or edge switching, and a sandboxed Linux user service.
+This fork also contains an opt-in [hardened MX Keys / MX Master 3 deployment profile](deploy/mx-keys-master3/README.md) with exact Unifying/Bolt receiver ACLs, no `/dev/input` access, no hooks or edge switching, and a sandboxed Linux user service.
 
 1. Install CleverSwitch on **every host you want to switch from**.
 2. Start it, or let the installer enable it at login.

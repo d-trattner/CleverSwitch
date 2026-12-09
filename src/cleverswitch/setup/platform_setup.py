@@ -10,6 +10,10 @@ from ..util.util import SYSTEM_LINUX, SYSTEM_MACOS, get_system
 log = logging.getLogger(__name__)
 
 _SYSTEM = get_system()
+_LINUX_UDEV_RULE_NAMES = (
+    "42-cleverswitch.rules",
+    "42-cleverswitch-mx-receivers.rules",
+)
 
 
 def check() -> None:
@@ -23,16 +27,17 @@ def check() -> None:
 
 def _check_linux() -> None:
     """Warn if udev rules are not installed."""
-    rule_name = "42-cleverswitch.rules"
     udev_dirs = [
         "/etc/udev/rules.d",
         "/run/udev/rules.d",
         "/lib/udev/rules.d",
     ]
     for d in udev_dirs:
-        if os.path.exists(os.path.join(d, rule_name)):
-            log.debug(f"udev rule found in {d}")
-            return
+        for rule_name in _LINUX_UDEV_RULE_NAMES:
+            rule_path = os.path.join(d, rule_name)
+            if os.path.exists(rule_path):
+                log.debug(f"udev rule found at {rule_path}")
+                return
 
     log.warning(
         "udev rule not found — you may get a PermissionError when opening the receiver.\n"

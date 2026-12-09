@@ -15,7 +15,7 @@ StateDirectoryMode=0700
 UMask=0077
 
 # Privilege and filesystem hardening. PrivateDevices cannot be enabled because
-# the daemon must open the explicitly ACL-granted Unifying receiver hidraw nodes.
+# the daemon must open the explicitly ACL-granted Unifying/Bolt receiver hidraw nodes.
 NoNewPrivileges=yes
 CapabilityBoundingSet=
 AmbientCapabilities=

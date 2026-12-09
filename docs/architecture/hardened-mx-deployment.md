@@ -6,7 +6,8 @@ This fork carries an opt-in deployment profile for one known setup:
 
 - Logitech MX Keys
 - Logitech MX Master 3
-- Logitech Unifying receiver `046d:c52b`
+- Logitech Unifying receiver `046d:c52b` for the MX Keys
+- Logitech Bolt receiver `046d:c548` for the active mouse
 - Linux desktop plus Windows 11 laptop
 - physical Easy-Switch buttons only
 
@@ -14,7 +15,7 @@ The profile does not change CleverSwitch's HID++ implementation or generic upstr
 
 ## Security goals
 
-1. Grant the seated Linux user access only to `hidraw` interfaces belonging to the known Unifying receiver.
+1. Grant the seated Linux user access only to `hidraw` interfaces belonging to the two known Logitech receivers.
 2. Do not grant direct `/dev/input/event*` access and therefore do not enable KDE/Hyprland edge switching.
 3. Run CleverSwitch as an unprivileged user with a systemd sandbox.
 4. Keep hooks and edge switching explicitly disabled.
@@ -29,14 +30,15 @@ MX Keys Easy-Switch notification
   -> Unifying receiver 046d:c52b hidraw interface
   -> unprivileged CleverSwitch user service
   -> HID++ CHANGE_HOST command
-  -> MX Master 3 switches to the same host
+  -> Bolt receiver 046d:c548
+  -> active mouse switches to the same host
 ```
 
 No `/dev/input` event stream, network socket, hook command or edge detector is needed.
 
 ## Deployment files
 
-- `42-cleverswitch-mx-unifying.rules`: exact USB VID/PID match; `hidraw` only.
+- `42-cleverswitch-mx-receivers.rules`: exact USB VID/PID matches for Unifying and Bolt; `hidraw` only.
 - `config.yaml`: no hooks, no edge switching, state-only cache/log paths.
 - `cleverswitch-hardened.service`: user service with filesystem, privilege and address-family restrictions.
 - `install-linux.sh`: source install plus guarded profile deployment.
@@ -45,7 +47,6 @@ No `/dev/input` event stream, network socket, hook command or edge detector is n
 ## Deliberate limitations
 
 - Direct Bluetooth control is not allowed by the Linux udev profile.
-- Bolt receivers are not allowed by this profile.
 - Edge switching is unsupported.
 - Changing the receiver requires reviewing and updating the exact udev match.
 - The service keeps access to host devices because CleverSwitch must open the receiver's `hidraw` nodes; `PrivateDevices=yes` cannot be used.
@@ -55,7 +56,7 @@ No `/dev/input` event stream, network socket, hook command or edge detector is n
 
 Before enabling autostart:
 
-1. Confirm the receiver is exactly `046d:c52b`.
+1. Confirm the receivers are exactly `046d:c52b` and `046d:c548`.
 2. Verify no generic CleverSwitch rule exists in `/etc/udev/rules.d` or `/usr/lib/udev/rules.d`.
 3. Run `systemd-analyze --user verify` on the generated unit.
 4. Replug the receiver and confirm the active user receives an ACL only on the matching Logitech receiver `hidraw` nodes.
