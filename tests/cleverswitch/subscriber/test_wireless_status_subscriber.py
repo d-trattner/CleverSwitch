@@ -5,7 +5,7 @@ from unittest.mock import MagicMock
 import pytest
 
 from cleverswitch.event.hidpp_notification_event import HidppNotificationEvent
-from cleverswitch.event.set_report_flag_event import SetReportFlagEvent
+from cleverswitch.event.set_report_flag_event import RECONNECT_REARM_DELAY_SECONDS, SetReportFlagEvent
 from cleverswitch.hidpp.constants import (
     BOLT_PID,
     FEATURE_CHANGE_HOST,
@@ -87,6 +87,7 @@ class TestWirelessStatusSubscriber:
         assert event.slot == SLOT
         assert event.pid == PID
         assert event.wpid == WPID
+        assert event.delay_seconds == RECONNECT_REARM_DELAY_SECONDS
 
     def test_no_reconfig_request_ignored(self, subscriber, registry, divert_topic):
         registry.register(WPID, _make_device())

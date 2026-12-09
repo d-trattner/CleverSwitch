@@ -1,7 +1,7 @@
 import logging
 
 from ..event.hidpp_notification_event import HidppNotificationEvent
-from ..event.set_report_flag_event import SetReportFlagEvent
+from ..event.set_report_flag_event import RECONNECT_REARM_DELAY_SECONDS, SetReportFlagEvent
 from ..hidpp.constants import FEATURE_REPROG_CONTROLS_V4
 from ..registry.logi_device_registry import LogiDeviceRegistry
 from ..subscriber.subscriber import Subscriber
@@ -53,5 +53,6 @@ class WirelessStatusSubscriber(Subscriber):
                 slot=device.slot,
                 pid=device.pid,
                 wpid=device.wpid,
+                delay_seconds=RECONNECT_REARM_DELAY_SECONDS,
             )
         )

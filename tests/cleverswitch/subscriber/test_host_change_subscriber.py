@@ -34,7 +34,7 @@ def _make_device(wpid, slot, role, change_host_idx=CHANGE_HOST_IDX):
     return LogiDevice(wpid=wpid, pid=PID, slot=slot, role=role, available_features=features, name=role)
 
 
-def test_host_change_sends_to_all_devices():
+def test_host_change_skips_source_device_and_sends_to_peers():
     registry = LogiDeviceRegistry()
     topics = _make_topics()
     sub = HostChangeSubscriber(registry, topics)
@@ -46,9 +46,10 @@ def test_host_change_sends_to_all_devices():
 
     sub.notify(HostChangeEvent(slot=1, pid=PID, target_host=0))
 
-    assert topics.write.publish.call_count == 2
-    for call in topics.write.publish.call_args_list:
-        assert isinstance(call[0][0], WriteEvent)
+    topics.write.publish.assert_called_once()
+    event = topics.write.publish.call_args.args[0]
+    assert isinstance(event, WriteEvent)
+    assert event.slot == mouse.slot
 
 
 def test_host_change_skips_device_without_change_host():
@@ -61,9 +62,22 @@ def test_host_change_skips_device_without_change_host():
     registry.register(WPID_KB, kb)
     registry.register(0x9999, no_ch)
 
-    sub.notify(HostChangeEvent(slot=1, pid=PID, target_host=0))
+    sub.notify(HostChangeEvent(slot=99, pid=0xFFFF, target_host=0))
 
     assert topics.write.publish.call_count == 1
+
+
+def test_synthetic_source_sends_to_all_devices():
+    registry = LogiDeviceRegistry()
+    topics = _make_topics()
+    sub = HostChangeSubscriber(registry, topics)
+
+    registry.register(WPID_KB, _make_device(WPID_KB, slot=1, role=ROLE_KEYBOARD))
+    registry.register(WPID_MOUSE, _make_device(WPID_MOUSE, slot=2, role=ROLE_MOUSE))
+
+    sub.notify(HostChangeEvent(slot=0, pid=0, target_host=0))
+
+    assert topics.write.publish.call_count == 2
 
 
 def test_host_change_ignores_non_host_change_event():

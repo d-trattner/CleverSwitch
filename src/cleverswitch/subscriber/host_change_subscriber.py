@@ -31,6 +31,10 @@ class HostChangeSubscriber(Subscriber):
             return
 
         for device in self._device_registry.all_entries():
+            if (device.slot, device.pid) == (event.slot, event.pid):
+                log.debug(f"Skipping redundant host change for source device '{device.display_name}'")
+                continue
+
             change_host_idx = device.available_features.get(FEATURE_CHANGE_HOST)
             if change_host_idx is None:
                 continue

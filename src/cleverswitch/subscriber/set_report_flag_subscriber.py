@@ -1,5 +1,7 @@
 import logging
 import struct
+import threading
+from collections.abc import Callable
 
 from ..event.set_report_flag_event import SetReportFlagEvent
 from ..event.write_event import WriteEvent
@@ -20,20 +22,70 @@ from ..topic.topics import Topics
 
 log = logging.getLogger(__name__)
 
+TimerFactory = Callable[[float, Callable[[], None]], threading.Timer]
+
 
 class SetReportFlagSubscriber(Subscriber):
-    def __init__(self, device_registry: LogiDeviceRegistry, topics: Topics):
+    def __init__(
+        self,
+        device_registry: LogiDeviceRegistry,
+        topics: Topics,
+        timer_factory: TimerFactory = threading.Timer,
+    ):
         self._device_registry = device_registry
         self._topics = topics
+        self._timer_factory = timer_factory
+        self._pending: dict[int, threading.Timer] = {}
+        self._pending_lock = threading.Lock()
         topics.flags.subscribe(self)
 
     def notify(self, event) -> None:
         if not isinstance(event, SetReportFlagEvent):
             return
 
+        if event.delay_seconds > 0:
+            self._schedule(event)
+            return
+
+        self._cancel_pending(event.wpid)
+        self._apply(event)
+
+    def _schedule(self, event: SetReportFlagEvent) -> None:
+        timer: threading.Timer
+
+        def run() -> None:
+            with self._pending_lock:
+                if self._pending.get(event.wpid) is not timer:
+                    return
+                self._pending.pop(event.wpid, None)
+            self._apply(event, require_connected=True)
+
+        timer = self._timer_factory(event.delay_seconds, run)
+        timer.daemon = True
+
+        with self._pending_lock:
+            previous = self._pending.get(event.wpid)
+            self._pending[event.wpid] = timer
+
+        if previous is not None:
+            previous.cancel()
+
+        log.debug(f"Deferring report-flag setup for wpid=0x{event.wpid:04X} by {event.delay_seconds:.1f}s")
+        timer.start()
+
+    def _cancel_pending(self, wpid: int) -> None:
+        with self._pending_lock:
+            timer = self._pending.pop(wpid, None)
+        if timer is not None:
+            timer.cancel()
+
+    def _apply(self, event: SetReportFlagEvent, *, require_connected: bool = False) -> None:
         device = self._device_registry.get_by_wpid(event.wpid)
         if device is None:
             log.warning(f"device wpid=0x{event.wpid:04X} not found")
+            return
+        if require_connected and not device.connected:
+            log.debug(f"Skipping deferred report-flag setup for disconnected wpid=0x{event.wpid:04X}")
             return
 
         reprog_idx = device.available_features.get(FEATURE_REPROG_CONTROLS_V4)
@@ -62,8 +114,8 @@ class SetReportFlagSubscriber(Subscriber):
                 params = struct.pack("!HBH", cid, bfield, 0)
 
             request_id = (reprog_idx << 8) | 0x30 | SW_ID_DIVERT
-            msg = build_msg(event.slot, request_id, params)
-            self._topics.write.publish(WriteEvent(slot=event.slot, pid=event.pid, hid_message=msg))
+            msg = build_msg(device.slot, request_id, params)
+            self._topics.write.publish(WriteEvent(slot=device.slot, pid=device.pid, hid_message=msg))
             action = (
                 "Enabling analytics for"
                 if KEY_FLAG_ANALYTICS in device.supported_flags

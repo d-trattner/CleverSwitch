@@ -3,7 +3,7 @@ import logging
 from ..cache.device_cache import DeviceCache
 from ..event.device_connected_event import DeviceConnectedEvent
 from ..event.device_info_request_event import DeviceInfoRequestEvent
-from ..event.set_report_flag_event import SetReportFlagEvent
+from ..event.set_report_flag_event import RECONNECT_REARM_DELAY_SECONDS, SetReportFlagEvent
 from ..hidpp.constants import FEATURE_REPROG_CONTROLS_V4
 from ..model.logi_device import ROLE_KEYBOARD, ROLE_MOUSE, LogiDevice
 from ..registry.logi_device_registry import LogiDeviceRegistry
@@ -72,6 +72,7 @@ class DeviceConnectionSubscriber(Subscriber):
                     slot=event.slot,
                     pid=logi_device.pid,
                     wpid=logi_device.wpid,
+                    delay_seconds=RECONNECT_REARM_DELAY_SECONDS,
                 )
             )
         elif logi_device.role == ROLE_KEYBOARD and Task.Feature.Name.CID_REPORTING not in logi_device.pending_steps:

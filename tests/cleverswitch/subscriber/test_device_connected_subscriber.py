@@ -8,7 +8,7 @@ from unittest.mock import MagicMock
 from cleverswitch.model.logi_device import ROLE_KEYBOARD, ROLE_MOUSE
 from src.cleverswitch.event.device_connected_event import DeviceConnectedEvent
 from src.cleverswitch.event.device_info_request_event import DeviceInfoRequestEvent
-from src.cleverswitch.event.set_report_flag_event import SetReportFlagEvent
+from src.cleverswitch.event.set_report_flag_event import RECONNECT_REARM_DELAY_SECONDS, SetReportFlagEvent
 from src.cleverswitch.hidpp.constants import BOLT_PID, FEATURE_CHANGE_HOST, FEATURE_REPROG_CONTROLS_V4
 from src.cleverswitch.model.logi_device import LogiDevice
 from src.cleverswitch.registry.logi_device_registry import LogiDeviceRegistry
@@ -122,6 +122,7 @@ def test_reconnection_publishes_set_report_flag_event_when_reprog_available():
     topics.flags.publish.assert_called_once()
     published = topics.flags.publish.call_args[0][0]
     assert isinstance(published, SetReportFlagEvent)
+    assert published.delay_seconds == RECONNECT_REARM_DELAY_SECONDS
 
 
 def test_reconnection_does_not_divert_on_disconnect():
