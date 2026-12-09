@@ -60,7 +60,9 @@ trap 'rm -f "$TMP_UNIT"' EXIT
 sed "s|^ExecStart=.*|ExecStart=$BINARY --config %h/.config/cleverswitch/config.yaml|" "$UNIT_SRC" > "$TMP_UNIT"
 systemd-analyze --user verify "$TMP_UNIT"
 if [[ -e "$UNIT_DST" ]] && ! cmp -s "$TMP_UNIT" "$UNIT_DST"; then
-  fail "Bestehender abweichender Dienst wird nicht ueberschrieben: $UNIT_DST"
+  grep -q '^Description=Hardened CleverSwitch for MX Keys and MX Master 3$' "$UNIT_DST" \
+    || fail "Bestehender fremder Dienst wird nicht ueberschrieben: $UNIT_DST"
+  info 'Aktualisiere den bereits installierten gehaerteten Benutzerdienst.'
 fi
 install -m 0644 "$TMP_UNIT" "$UNIT_DST"
 systemctl --user daemon-reload
